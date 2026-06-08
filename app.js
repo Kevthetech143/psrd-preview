@@ -1,0 +1,348 @@
+"use strict";
+// Leyes RD — fácil. TypeScript source.
+// Compiles to site/app.js via `npm run build` (tsc). Loads sample JSON,
+// groups laws by sector, expandable cards + province profiles.
+const estadoLabel = {
+    aprobada: "✅ Aprobada",
+    votando: "🗳️ En votación",
+    rechazada: "❌ Rechazada",
+};
+const votoLabel = { si: "👍 Sí", no: "👎 No", ausente: "➖ Ausente" };
+const votoClass = { si: "voto-si", no: "voto-no", ausente: "voto-aus" };
+async function cargar(path) {
+    const res = await fetch(path);
+    if (!res.ok)
+        throw new Error("No se pudo cargar " + path);
+    return (await res.json());
+}
+function el(tag, cls, html) {
+    const n = document.createElement(tag);
+    if (cls)
+        n.className = cls;
+    if (html !== undefined)
+        n.innerHTML = html;
+    return n;
+}
+function byId(id) {
+    const n = document.getElementById(id);
+    if (!n)
+        throw new Error("Falta el elemento #" + id);
+    return n;
+}
+/* ---------- Leyes ---------- */
+function renderLeyes(data) {
+    const cont = byId("sectores");
+    cont.innerHTML = "";
+    data.sectores.forEach((sec) => {
+        const card = el("div", "sector");
+        const head = el("div", "sector-head");
+        head.append(el("span", "sector-emoji", sec.emoji), el("h3", "sector-title", sec.nombre), el("span", "sector-count", sec.leyes.length + (sec.leyes.length === 1 ? " ley" : " leyes")), el("span", "sector-chev", "▸"));
+        const body = el("div", "sector-body");
+        body.style.display = "none";
+        sec.leyes.forEach((ley) => body.append(renderLey(ley)));
+        head.addEventListener("click", () => {
+            const abierto = body.style.display !== "none";
+            body.style.display = abierto ? "none" : "block";
+            card.classList.toggle("open", !abierto);
+        });
+        card.append(head, body);
+        cont.append(card);
+    });
+}
+function renderLey(ley) {
+    const wrap = el("div", "ley");
+    wrap.append(el("p", "ley-titulo", ley.titulo));
+    wrap.append(el("span", "ley-estado estado-" + ley.estado, estadoLabel[ley.estado] || ley.estado));
+    const det = el("div", "ley-detalle");
+    det.append(el("h4", null, "¿Qué es?"), el("p", null, ley.que_es));
+    // Only show a real reason; otherwise a quiet note (the Senate source rarely states the motive).
+    const sinMotivo = !ley.por_que || /^razón no indicada/i.test(ley.por_que);
+    if (sinMotivo) {
+        det.append(el("p", "nota-fuente", "Motivo: no publicado en la fuente oficial."));
+    }
+    else {
+        det.append(el("h4", null, "¿Por qué se propuso?"), el("p", null, ley.por_que));
+    }
+    // Votes: shown when the Senate publishes them; otherwise a quiet note.
+    if (ley.votos && ley.votos.length) {
+        det.append(el("h4", null, "¿Quién votó?"));
+        const votos = el("div", "votos");
+        ley.votos.forEach((v) => {
+            const fila = el("div", "voto-fila");
+            fila.append(el("span", null, v.nombre));
+            fila.append(el("span", votoClass[v.voto] || "", votoLabel[v.voto] || v.voto));
+            votos.append(fila);
+        });
+        det.append(votos);
+    }
+    else {
+        det.append(el("p", "nota-fuente", "Voto de cada legislador: el Senado aún no lo hace público."));
+    }
+    wrap.append(det);
+    wrap.addEventListener("click", (e) => {
+        e.stopPropagation();
+        wrap.classList.toggle("open");
+    });
+    return wrap;
+}
+/* ---------- Provincias ---------- */
+// One kid-friendly explanation per ROLE, matched by the start of the cargo.
+// Keeps the language identical for every person with the same job.
+function funcionDeCargo(cargo) {
+    const c = cargo.toLowerCase();
+    if (c.startsWith("senador"))
+        return "Hace las leyes del país junto a los diputados. También aprueba nombramientos importantes (como la junta electoral o el defensor del pueblo) y juzga a altos funcionarios acusados. Y representa a toda la provincia en la capital: pelea por su parte del presupuesto y por obras como carreteras, escuelas y hospitales. Hay uno por provincia.";
+    if (c.startsWith("diputad"))
+        return "También hace y vota las leyes, en nombre de su provincia. Propone proyectos, revisa el presupuesto del país y vigila el trabajo del gobierno. Cada provincia tiene varios, según cuánta gente vive en ella.";
+    if (c.startsWith("gobernador"))
+        return "Representa al Presidente en la provincia. No hace leyes: es el puente entre el gobierno central y la gente del lugar. Lo nombra la Presidencia; no se elige por voto.";
+    if (c.startsWith("alcalde") || c.startsWith("alcaldesa"))
+        return "Dirige el ayuntamiento de su pueblo o ciudad. Se encarga del día a día local: calles, basura, aceras, parques, alumbrado y permisos. Se elige por voto de la gente del municipio.";
+    if (c.startsWith("director"))
+        return "Como un alcalde, pero de un distrito municipal (una zona más pequeña dentro de un municipio). Maneja los servicios locales de esa zona. Se elige por voto.";
+    if (c.startsWith("regidor"))
+        return "Forma parte del concejo del ayuntamiento. Aprueba el presupuesto del pueblo, dicta las normas locales y vigila el trabajo del alcalde. Se elige por voto.";
+    return "";
+}
+function esLegislador(cargo) {
+    const c = cargo.toLowerCase();
+    return c.startsWith("senador") || c.startsWith("diputad");
+}
+function esElecto(cargo) {
+    const c = cargo.toLowerCase();
+    return c.startsWith("senador") || c.startsWith("diputad") || c.startsWith("alcalde")
+        || c.startsWith("alcaldesa") || c.startsWith("regidor") || c.startsWith("director");
+}
+function iniciales(nombre) {
+    var _a, _b;
+    const palabras = nombre.trim().split(/\s+/).filter((w) => w.length > 2);
+    const ini = (((_a = palabras[0]) === null || _a === void 0 ? void 0 : _a[0]) || "") + (((_b = palabras[1]) === null || _b === void 0 ? void 0 : _b[0]) || "");
+    return ini.toUpperCase() || "·";
+}
+const ORDEN_GRUPOS = ["senador", "diputad", "gobernador", "alcalde", "director", "regidor", "otros"];
+const ETIQUETA_GRUPO = {
+    senador: "Senador/a",
+    diputad: "Diputados/as",
+    gobernador: "Gobernador/a",
+    alcalde: "Alcaldes/sas",
+    director: "Directores/as de distrito",
+    regidor: "Regidores/as",
+    otros: "Otros",
+};
+function grupoDeCargo(cargo) {
+    const c = cargo.toLowerCase();
+    return ORDEN_GRUPOS.find((k) => k !== "otros" && c.startsWith(k)) || "otros";
+}
+function renderLider(l) {
+    const block = el("div", "lider");
+    const cab = el("div", "lider-cab");
+    cab.append(el("span", "avatar", iniciales(l.nombre)));
+    const ident = el("div", "lider-ident");
+    ident.append(el("p", "lider-nombre", "<b>" + l.nombre + "</b><span class='partido-chip'>" + l.partido + "</span>"));
+    ident.append(el("p", "lider-cargo", l.cargo));
+    cab.append(ident);
+    block.append(cab);
+    if (esElecto(l.cargo)) {
+        block.append(el("p", "lider-dato", "🗓️ En el cargo: 2024–2028 (elegido por voto)"));
+    }
+    const fn = funcionDeCargo(l.cargo);
+    if (fn)
+        block.append(el("p", "lider-funcion", fn));
+    if (l.resumen)
+        block.append(el("p", null, l.resumen));
+    if (esLegislador(l.cargo)) {
+        block.append(el("p", "lider-cargo", "Registro de votos: " + l.registro));
+    }
+    return block;
+}
+function renderProvincias(data) {
+    const grid = el("div", "prov-grid");
+    const perfil = byId("perfilProvincia");
+    const ordenadas = [...data.provincias].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    ordenadas.forEach((prov) => {
+        const c = el("div", "prov-card");
+        c.append(el("span", "prov-nombre", prov.nombre));
+        const n = prov.lideres.length;
+        c.append(el("span", "prov-count", n + (n === 1 ? " cargo" : " cargos")));
+        c.addEventListener("click", () => {
+            perfil.classList.remove("hidden");
+            perfil.innerHTML = "";
+            const cerrar = el("button", "perfil-cerrar", "✕ Cerrar");
+            cerrar.addEventListener("click", () => {
+                perfil.classList.add("hidden");
+                perfil.innerHTML = "";
+            });
+            perfil.append(cerrar);
+            perfil.append(el("h3", null, prov.nombre));
+            // Group the officials by role so a long list (e.g. 43 deputies) stays scannable.
+            const grupos = {};
+            prov.lideres.forEach((l) => {
+                const k = grupoDeCargo(l.cargo);
+                (grupos[k] = grupos[k] || []).push(l);
+            });
+            ORDEN_GRUPOS.forEach((k) => {
+                const arr = grupos[k];
+                if (!arr || !arr.length)
+                    return;
+                const etq = ETIQUETA_GRUPO[k] || "Otros";
+                const titulo = arr.length > 1 ? etq + " (" + arr.length + ")" : etq;
+                perfil.append(el("h4", "grupo-titulo", titulo));
+                arr.forEach((l) => perfil.append(renderLider(l)));
+            });
+            perfil.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        grid.append(c);
+    });
+    const host = byId("provincias");
+    host.innerHTML = "";
+    host.append(grid);
+}
+/* ---------- Sesiones ---------- */
+const MESES = [
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+function fechaLarga(iso) {
+    // iso = "2026-04-15"
+    const parts = iso.split("-");
+    if (parts.length !== 3)
+        return iso;
+    const y = parts[0];
+    const m = Number(parts[1]) - 1;
+    const d = Number(parts[2]);
+    const mes = MESES[m] || parts[1];
+    return d + " de " + mes + " de " + y;
+}
+const estadoAsist = {
+    presente: "✅ Presente",
+    ausente: "➖ Ausente",
+    excusado: "📝 Excusado",
+};
+function renderSesiones(data) {
+    const cont = byId("sesiones");
+    cont.innerHTML = "";
+    if (data.sesiones.length) {
+        const fechas = data.sesiones.map((s) => s.fecha).sort();
+        const ultima = fechas[fechas.length - 1];
+        cont.append(el("p", "nota-fuente", "Última sesión publicada: " + fechaLarga(ultima) + "."));
+    }
+    data.sesiones.forEach((ses) => {
+        const card = el("div", "sesion");
+        const head = el("div", "sesion-head");
+        head.append(el("span", "sesion-fecha", fechaLarga(ses.fecha)), el("span", "sesion-acta", "Acta " + ses.acta));
+        card.append(head);
+        // Votaciones
+        const vlist = el("div", "votaciones");
+        ses.votaciones.forEach((v) => {
+            const row = el("div", "votacion");
+            row.append(el("p", "votacion-titulo", v.titulo));
+            const meta = el("div", "votacion-meta");
+            const aprob = /^aprob/i.test(v.resultado);
+            const icono = aprob ? "✅ " : "•&nbsp;";
+            meta.append(el("span", "v-iniciativa", "Iniciativa " + v.iniciativa), el("span", "v-conteo", v.a_favor + " a favor de " + v.presentes + " presentes"), el("span", aprob ? "v-resultado" : "v-resultado v-resultado-neutral", icono + v.resultado));
+            row.append(meta);
+            vlist.append(row);
+        });
+        card.append(vlist);
+        // Asistencia (expandable)
+        const det = ses.asistencia.detalle;
+        const asistWrap = el("details", "asistencia");
+        const sum = el("summary", "asistencia-sum");
+        if (det.length) {
+            sum.innerHTML = "👥 Quién faltó (con excusa): " + det.length;
+        }
+        else if (ses.asistencia.ausentes === 0) {
+            sum.innerHTML = "👥 Asistencia: nadie presentó excusa ese día";
+        }
+        else {
+            sum.innerHTML = "👥 Asistencia";
+        }
+        asistWrap.append(sum);
+        const body = el("div", "asistencia-body");
+        if (det.length) {
+            const ul = el("div", "asist-lista");
+            det.forEach((p) => {
+                const fila = el("div", "asist-fila");
+                fila.append(el("span", null, p.nombre));
+                fila.append(el("span", "asist-estado-" + p.estado, estadoAsist[p.estado] || p.estado));
+                ul.append(fila);
+            });
+            body.append(ul);
+            body.append(el("p", "nota-fuente", "Lista de senadores que presentaron excusa, según el acta oficial. El acta no publica una cifra total de presentes."));
+        }
+        else if (ses.asistencia.ausentes === 0) {
+            body.append(el("p", null, "Según el acta, ningún senador presentó excusa ese día."));
+        }
+        else {
+            body.append(el("p", "nota-fuente", "La lista por nombre no está disponible de forma legible para esta sesión."));
+        }
+        asistWrap.append(body);
+        card.append(asistWrap);
+        cont.append(card);
+    });
+}
+/* ---------- Navegación ---------- */
+// Every view id, keyed by the data-view / data-goto name.
+const VISTAS = {
+    home: "view-home",
+    leyes: "view-leyes",
+    mapa: "view-mapa",
+    sesiones: "view-sesiones",
+    dinero: "view-dinero",
+};
+function mostrarVista(view) {
+    // Show only the requested section, hide the rest.
+    Object.keys(VISTAS).forEach((k) => {
+        byId(VISTAS[k]).classList.toggle("hidden", k !== view);
+    });
+    // Sync the tab bar state (highlight + aria).
+    document.querySelectorAll(".tab").forEach((t) => {
+        const activo = t.dataset.view === view;
+        t.classList.toggle("active", activo);
+        t.setAttribute("aria-selected", activo ? "true" : "false");
+    });
+    // Bring the new section into view on small screens.
+    window.scrollTo({ top: 0, behavior: "auto" });
+}
+function setupTabs() {
+    document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+            const view = tab.dataset.view;
+            if (view)
+                mostrarVista(view);
+        });
+    });
+    // Big home cards jump straight into a section.
+    document.querySelectorAll(".home-card").forEach((card) => {
+        card.addEventListener("click", () => {
+            const dest = card.dataset.goto;
+            if (dest)
+                mostrarVista(dest);
+        });
+    });
+    // Tapping the site title returns home.
+    const homeLink = document.getElementById("homeLink");
+    if (homeLink)
+        homeLink.addEventListener("click", () => mostrarVista("home"));
+}
+async function init() {
+    setupTabs();
+    try {
+        const [leyes, provincias, sesiones] = await Promise.all([
+            cargar("data/leyes.json"),
+            cargar("data/provincias.json"),
+            cargar("data/sesiones.json"),
+        ]);
+        renderLeyes(leyes);
+        renderProvincias(provincias);
+        renderSesiones(sesiones);
+    }
+    catch (err) {
+        const main = document.querySelector("main");
+        if (main) {
+            main.append(el("p", "hint", "No pudimos cargar la información. Revisa tu conexión y vuelve a intentar."));
+        }
+        console.error(err);
+    }
+}
+void init();

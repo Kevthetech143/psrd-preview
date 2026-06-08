@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%87%A9%F0%9F%87%B4%3C/text%3E%3C/svg%3E" />
+  <title>Política Sencilla RD — Las leyes y el gobierno, fácil de entender</title>
+  <meta name="description" content="Política Sencilla RD: entiende la política dominicana fácil. Las leyes por tema, quién manda en cada provincia, cómo vota el Senado y cómo se mueve el dinero público. Sin palabras difíciles." />
+  <meta name="theme-color" content="#1a4ed8" />
+  <meta property="og:title" content="Política Sencilla RD" />
+  <meta property="og:description" content="Entiende la política dominicana fácil: las leyes por tema, quién manda en cada provincia, cómo vota el Senado y cómo se mueve el dinero público." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_DO" />
+  <meta property="og:url" content="https://kevthetech143.github.io/leyes-rd/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Política Sencilla RD" />
+  <meta name="twitter:description" content="La política dominicana, explicada fácil." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <button class="topbar-home" id="homeLink" aria-label="Ir al inicio">
+      <h1>🇩🇴 Política Sencilla RD</h1>
+    </button>
+    <p class="sub">Las leyes del país, explicadas claro y simple. Ordenadas por tema.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab active" data-view="home" role="tab" aria-selected="true">🏠 Inicio</button>
+    <button class="tab" data-view="leyes" role="tab" aria-selected="false">📜 Leyes</button>
+    <button class="tab" data-view="mapa" role="tab" aria-selected="false">🗺️ Provincias</button>
+    <button class="tab" data-view="sesiones" role="tab" aria-selected="false">🏛️ Sesiones</button>
+    <button class="tab" data-view="dinero" role="tab" aria-selected="false">💰 Dinero</button>
+  </nav>
+
+  <main>
+    <section id="view-home" class="view">
+      <div class="hero">
+        <p class="hero-kicker">Bienvenido</p>
+        <h2 class="hero-titulo">La política dominicana, fácil de entender</h2>
+        <p class="hero-sub">Toca una tarjeta para empezar. Todo con datos reales del Senado y simple para cualquiera.</p>
+      </div>
+
+      <div class="home-grid">
+        <button class="home-card card-leyes" data-goto="leyes">
+          <span class="home-emoji">📜</span>
+          <span class="home-card-titulo">Leyes</span>
+          <span class="home-card-desc">Qué se propone y se aprueba, por tema.</span>
+          <span class="home-card-go">Explorar ▸</span>
+        </button>
+        <button class="home-card card-mapa" data-goto="mapa">
+          <span class="home-emoji">🗺️</span>
+          <span class="home-card-titulo">Provincias</span>
+          <span class="home-card-desc">Quién manda en cada provincia.</span>
+          <span class="home-card-go">Explorar ▸</span>
+        </button>
+        <button class="home-card card-sesiones" data-goto="sesiones">
+          <span class="home-emoji">🏛️</span>
+          <span class="home-card-titulo">Sesiones</span>
+          <span class="home-card-desc">Qué votó el Senado y quién asistió.</span>
+          <span class="home-card-go">Explorar ▸</span>
+        </button>
+        <button class="home-card card-dinero" data-goto="dinero">
+          <span class="home-emoji">💰</span>
+          <span class="home-card-titulo">Dinero</span>
+          <span class="home-card-desc">Cómo viaja el dinero público.</span>
+          <span class="home-card-go">Explorar ▸</span>
+        </button>
+      </div>
+
+      <p class="home-nota">ℹ️ Datos reales del <b>Senado de la República Dominicana</b>. Gratis y sin palabras difíciles.</p>
+    </section>
+
+    <section id="view-leyes" class="view hidden sec-leyes">
+      <h2 class="seccion-titulo">📜 Las Leyes</h2>
+      <p class="seccion-desc">Lo que se propone y se aprueba en el país, contado fácil y ordenado por tema.</p>
+      <!-- Source/honesty note: real Senate data; per-legislator votes not yet public -->
+      <div id="fuenteBanner" class="info-banner">
+        ℹ️ Datos reales del <b>Senado de la República Dominicana</b>. El voto de cada legislador todavía no es público.
+      </div>
+      <div class="como">
+        <b>¿Cómo funciona?</b> Las leyes están ordenadas por <b>tema</b>, no por números.
+        Toca un tema, luego una ley, y verás <b>qué dice</b> y <b>en qué estado va</b>.
+      </div>
+
+      <div class="leyenda">
+        <span class="leyenda-item"><span class="ley-estado estado-aprobada">✅ Aprobada</span> ya es ley o el Senado la aprobó.</span>
+        <span class="leyenda-item"><span class="ley-estado estado-votando">🗳️ En votación</span> todavía se está decidiendo.</span>
+        <span class="leyenda-item"><span class="ley-estado estado-rechazada">❌ Rechazada</span> se cayó o fue archivada.</span>
+      </div>
+
+      <details class="transp">
+        <summary>🗳️ ¿Por qué no veo quién votó?</summary>
+        <div class="transp-body">
+          <p>Buena pregunta. Esto es lo que pasa:</p>
+          <ul>
+            <li><b>El voto sí se registra.</b> El reglamento de la Cámara de Diputados permite votar de dos formas: por <b>sistema electrónico</b> o <b>por nombre</b> (votación nominal). El <b>voto secreto está prohibido</b>.</li>
+            <li><b>El problema es que no lo publican.</b> Aunque el voto queda registrado, el Congreso no lo pone abierto al público como sí pasa en otros países (por ejemplo, Estados Unidos).</li>
+            <li><b>En la votación común</b> (la electrónica) muchas veces solo se anuncia el <b>total</b> —cuántos a favor y en contra— y no el nombre de cada quien. El detalle por nombre existe cuando la votación es nominal.</li>
+            <li><b>Tú puedes pedirlo.</b> La <b>Ley 200-04</b> de Libre Acceso a la Información te deja solicitar ese registro, gratis, por el portal <b>SAIP</b> (saip.gob.do). Deben responder en unos 15 días hábiles.</li>
+          </ul>
+          <p class="transp-pie">Cuando consigamos un registro público de votos, lo mostraremos aquí.</p>
+        </div>
+      </details>
+
+      <p class="hint">Toca un tema para ver sus leyes. Toca una ley para abrirla.</p>
+      <div id="sectores"></div>
+    </section>
+
+    <section id="view-mapa" class="view hidden sec-mapa">
+      <h2 class="seccion-titulo">🗺️ Las Provincias</h2>
+      <p class="seccion-desc">Quién manda en cada provincia: tu senador, tus diputados, el gobernador y los alcaldes. Toca uno para ver qué hace.</p>
+      <p class="hint">Toca una provincia para ver a sus representantes.</p>
+      <div id="provincias"></div>
+      <div id="perfilProvincia" class="perfil hidden"></div>
+    </section>
+
+    <section id="view-sesiones" class="view hidden sec-sesiones">
+      <h2 class="seccion-titulo">🏛️ Las Sesiones</h2>
+      <p class="seccion-desc">Las reuniones del Senado: qué votaron ese día, cuántos dijeron que sí, y quién asistió.</p>
+      <div class="como">
+        Aquí ves cuántos votaron a favor y quién asistió. El voto de cada senador no es público.
+      </div>
+      <p class="hint">Cada tarjeta es una sesión del Senado. Toca "Asistencia" para ver quién faltó.</p>
+      <div id="sesiones"></div>
+    </section>
+
+    <section id="view-dinero" class="view hidden sec-dinero">
+      <h2 class="seccion-titulo">💰 El Dinero</h2>
+      <p class="seccion-desc">Cómo viaja el dinero público, paso a paso — y dónde se suele perder.</p>
+
+      <div class="flujo-graf">
+        <div class="paso"><span class="paso-num">1</span><span class="paso-emoji">🏛️</span><div class="paso-txt"><b>El Congreso aprueba el presupuesto</b><span>Decide cuánto recibe cada institución cada año.</span></div></div>
+        <div class="flecha">↓</div>
+        <div class="paso"><span class="paso-num">2</span><span class="paso-emoji">🏦</span><div class="paso-txt"><b>El dinero entra a la Tesorería Nacional</b><span>La cuenta única del Estado.</span></div></div>
+        <div class="flecha">↓</div>
+        <div class="paso"><span class="paso-num">3</span><span class="paso-emoji">🧾</span><div class="paso-txt"><b>La institución ordena el pago</b><span>Por el sistema de finanzas del gobierno (SIGEF).</span></div></div>
+        <div class="flecha">↓</div>
+        <div class="paso"><span class="paso-num">4</span><span class="paso-emoji">💸</span><div class="paso-txt"><b>La Tesorería paga al proveedor</b><span>El dinero llega a su cuenta de banco.</span></div></div>
+        <div class="flecha">↓</div>
+        <div class="paso"><span class="paso-num">5</span><span class="paso-emoji">🛒</span><div class="paso-txt"><b>Las compras pasan por Compras Dominicanas</b><span>Ahí se ve quién ganó el contrato.</span></div></div>
+        <div class="flecha">↓</div>
+        <div class="paso"><span class="paso-num">6</span><span class="paso-emoji">🔎</span><div class="paso-txt"><b>Vigilan dos</b><span>La Contraloría aprueba los pagos; la Cámara de Cuentas audita después.</span></div></div>
+      </div>
+
+      <div class="punto-debil">
+        <b>⚠️ El punto débil</b>
+        <p>Entre "se ordenó el pago" y "el servicio de verdad se dio". Ahí se esconden los fraudes: proveedores falsos, o pagos por servicios que nunca se dieron.</p>
+      </div>
+
+      <p class="nota-fuente">Flujo general según el sistema de finanzas del Estado dominicano (SIGEF, Tesorería, DGCP, Cámara de Cuentas). No incluye cifras de casos específicos.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Información pública, explicada para que cualquiera la entienda. Gratis.</p>
+    <p class="foot-fuente">Fuente: Senado de la República Dominicana · senadord.gob.do</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
